@@ -1,6 +1,6 @@
 # Pflanzenmonitor Plus Card
 
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
+[![Marketplace Custom](https://img.shields.io/badge/Marketplace-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
 [![GitHub release](https://img.shields.io/github/v/release/jpbede/pflanzenmonitor-plus-card)](https://github.com/jpbede/pflanzenmonitor-plus-card/releases/latest)
 [![CI](https://github.com/jpbede/pflanzenmonitor-plus-card/actions/workflows/ci.yml/badge.svg)](https://github.com/jpbede/pflanzenmonitor-plus-card/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -21,11 +21,11 @@ It also ships a **section strategy** that fills a dashboard section with one car
 
 ## Install
 
-### HACS (recommended)
+### Marketplace (recommended)
 
-[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=jpbede&repository=pflanzenmonitor-plus-card&category=plugin)
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=jpbede&repository=pflanzenmonitor-plus-card&category=plugin)
 
-Or by hand: in HACS, open the menu > **Custom repositories**, add `https://github.com/jpbede/pflanzenmonitor-plus-card` with type **Dashboard**, then download **Pflanzenmonitor Plus Card** and reload the browser. HACS adds the dashboard resource for you.
+Or by hand: in the Marketplace, open the menu > **Custom repositories**, add `https://github.com/jpbede/pflanzenmonitor-plus-card` with type **Dashboard**, then download **Pflanzenmonitor Plus Card** and reload the browser. The Marketplace adds the dashboard resource for you.
 
 ### Manual
 
@@ -121,7 +121,7 @@ Then open <http://localhost:8765/demo/>. URL parameters, combinable: `dark`, `la
 
 1. Merge pull requests into `main`. [Release Drafter](.github/release-drafter.yml) collects them into a draft release and picks the next version from the labels (`breaking-change` = major, `feature`/`enhancement` = minor, anything else = patch). Branch names and conventional-commit PR titles (`feat:`, `fix:`, `docs:`, `chore:`) are labelled automatically.
 2. Publish the draft release on GitHub.
-3. The [release workflow](.github/workflows/release.yml) sets the version from the tag, builds the card and attaches `pflanzenmonitor-plus-card.js` to the release. HACS picks it up from there.
+3. The [release workflow](.github/workflows/release.yml) sets the version from the tag, builds the card and attaches `pflanzenmonitor-plus-card.js` to the release. The Marketplace picks it up from there.
 
 ## License
 
