@@ -7,6 +7,8 @@
 
 A Lovelace card for the [Pflanzenmonitor Plus](https://github.com/SH1FT-W/pflanzenmonitor-plus) integration. Pick a plant and the card shows:
 
+![Two plant cards: a Monstera with moisture too low and VPD too high shown as red problem bars above small reading tiles, and a healthy basil with just two tiles](docs/screenshots/default.png)
+
 - **Status**: picture, species and a badge: *OK*, *N issues*, or *No reading*.
 - **Watering forecast**, right under the name: *Next watering: in X days*, when the plant was last watered, and a hint while the forecast is still learning. Hover for the due date.
 - **Problems first**: each reading that is too low or too high gets a full bar showing how far off it is ("6 % below min") and the plant's limits. The green band is the min–max limit, and the dot is the current value. Light uses a log scale. Daily light shows yesterday's sum, because that is what the integration checks.
@@ -61,7 +63,11 @@ measurements:
 
 **Simple layout** (`layout: simple`) turns the card into a tile: picture, name, one status line (*All good*, or what is off, such as *Moisture too low · VPD too high*) and a watering pill (*in 3 days*, orange when due). Hover the pill for the due date and when the plant was last watered. Tap the tile for the plant's details. On very narrow cards the pill shows only its icon. `compact` has no effect here.
 
+![Simple layout: one-line tiles for three plants, each with a status line and a watering pill](docs/screenshots/simple.png)
+
 **Compact mode** (`compact: true`) shrinks the card for dense dashboards. It uses a smaller picture, drops the species, and shows every reading as a small tile, with out-of-range tiles in red and listed first. Hover a tile for details.
+
+![Compact mode: the same two plants with every reading as a small tile, out-of-range ones in red](docs/screenshots/compact.png)
 
 Click (or focus and press Enter on) the header, a bar or the forecast to open the entity's more-info dialog.
 
@@ -116,6 +122,16 @@ python3 -m http.server 8765
 ```
 
 Then open <http://localhost:8765/demo/>. URL parameters, combinable: `dark`, `lang=de`, `simple` (simple layout), `full` (non-compact strategy cards), `area=<id>`, `areaname` (area + device names), for example `?dark&lang=de&simple`.
+
+`?shot=default`, `?shot=simple` or `?shot=compact` shows only the cards used for the README screenshots, on a fixed 760 px grid. To regenerate them (macOS, Chrome; heights are the content height in CSS pixels):
+
+```bash
+for s in default:374 simple:168 compact:203; do
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --hide-scrollbars \
+    --force-device-scale-factor=2 --virtual-time-budget=8000 --window-size=800,${s#*:} \
+    --screenshot=docs/screenshots/${s%%:*}.png "http://localhost:8765/demo/?shot=${s%%:*}"
+done
+```
 
 ## Releasing
 
