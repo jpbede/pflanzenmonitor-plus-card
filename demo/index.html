@@ -1,0 +1,109 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Card demo</title>
+<style>
+  :root { --primary-color:#03a9f4; --success-color:#43a047; --warning-color:#ffa600; --error-color:#db4437;
+    --secondary-text-color:#727272; --primary-text-color:#212121; --divider-color:rgba(0,0,0,.12);
+    --card-background-color:#fff; --secondary-background-color:#e5e5e5; }
+  body.dark { --secondary-text-color:#9b9b9b; --primary-text-color:#e1e1e1; --divider-color:rgba(225,225,225,.12);
+    --card-background-color:#1c1c1c; --secondary-background-color:#282828; background:#111; color:#e1e1e1; }
+  body { font-family: system-ui, sans-serif; background:#f5f5f5; color:var(--primary-text-color); margin:0; padding:16px;
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:16px; }
+  ha-card { display:block; background:var(--card-background-color); border-radius:12px; box-shadow:0 1px 3px rgba(0,0,0,.15); }
+  ha-icon { display:inline-flex; width:24px; height:24px; align-items:center; justify-content:center; font-size:11px; }
+</style>
+</head>
+<body>
+<script type="module">
+  customElements.define("ha-card", class extends HTMLElement {});
+  customElements.define("ha-icon", class extends HTMLElement {
+    static observedAttributes = ["icon"];
+    attributeChangedCallback() { this.textContent = "●"; }
+  });
+  await import(`../dist/pflanzenmonitor-plus-card.js?t=${Date.now()}`);
+  const params = new URLSearchParams(location.search);
+  if (params.has("dark")) document.body.classList.add("dark");
+  const lang = params.get("lang") || "en";
+
+  const states = {}, entities = {};
+  const day = 86400000;
+  function add(dev, key, entity_id, state, attributes = {}) {
+    states[entity_id] = { entity_id, state: String(state), attributes, last_changed: "", last_updated: "" };
+    entities[entity_id] = { entity_id, device_id: dev, platform: "pflanzenmonitor_plus", translation_key: key };
+  }
+  // Plant 1: indoor, dry
+  add("d1", "status", "sensor.monstera", "problem", { friendly_name: "Monstera", species: "Monstera deliciosa",
+    entity_picture: "https://picsum.photos/seed/monstera/120", moisture_status: "Low", temperature_status: "ok",
+    humidity_status: "ok", illuminance_status: "ok", dli_status: "ok", vpd_status: "High", problems: ["moisture"] });
+  add("d1", "moisture", "sensor.monstera_moisture", 14, { unit_of_measurement: "%" });
+  add("d1", "min_moisture", "number.monstera_min_moisture", 20); add("d1", "max_moisture", "number.monstera_max_moisture", 60);
+  add("d1", "temperature", "sensor.monstera_temperature", 22.4, { unit_of_measurement: "°C" });
+  add("d1", "min_temperature", "number.monstera_min_t", 15); add("d1", "max_temperature", "number.monstera_max_t", 30);
+  add("d1", "humidity", "sensor.monstera_humidity", 48, { unit_of_measurement: "%" });
+  add("d1", "min_humidity", "number.monstera_min_h", 40); add("d1", "max_humidity", "number.monstera_max_h", 70);
+  add("d1", "illuminance", "sensor.monstera_illuminance", 3200, { unit_of_measurement: "lx" });
+  add("d1", "min_illuminance", "number.monstera_min_l", 800); add("d1", "max_illuminance", "number.monstera_max_l", 20000);
+  add("d1", "dli", "sensor.monstera_dli", 0.6, { unit_of_measurement: "mol/d⋅m²", last_period: 6.3 });
+  add("d1", "min_dli", "number.monstera_min_dli", 4); add("d1", "max_dli", "number.monstera_max_dli", 20);
+  add("d1", "vpd", "sensor.monstera_vpd", 1.82, { unit_of_measurement: "kPa" });
+  add("d1", "min_vpd", "number.monstera_min_vpd", 0.4); add("d1", "max_vpd", "number.monstera_max_vpd", 1.6);
+  add("d1", "next_watering", "sensor.monstera_water_in", 0, { unit_of_measurement: "d" });
+  add("d1", "next_watering_due", "sensor.monstera_due", new Date().toISOString());
+  add("d1", "last_watered", "sensor.monstera_last", new Date(Date.now() - 9 * day).toISOString());
+  add("d1", "learning", "sensor.monstera_learning", "bereit");
+  // Plant 2: no picture, learning, healthy
+  add("d2", "status", "sensor.basil", "ok", { friendly_name: "Basil", species: "Ocimum basilicum", moisture_status: "ok", conductivity_status: "ok" });
+  add("d2", "moisture", "sensor.basil_moisture", 42, { unit_of_measurement: "%" });
+  add("d2", "min_moisture", "number.basil_min_m", 30); add("d2", "max_moisture", "number.basil_max_m", 65);
+  add("d2", "conductivity", "sensor.basil_ec", 900, { unit_of_measurement: "µS/cm" });
+  add("d2", "min_conductivity", "number.basil_min_ec", 500); add("d2", "max_conductivity", "number.basil_max_ec", 2000);
+  add("d2", "next_watering", "sensor.basil_water_in", 3.4, { unit_of_measurement: "d" });
+  add("d2", "next_watering_due", "sensor.basil_due", new Date(Date.now() + 3 * day).toISOString());
+  add("d2", "last_watered", "sensor.basil_last", "unknown");
+  add("d2", "learning", "sensor.basil_learning", "lernt");
+  // Plant 3: no moisture sensor
+  add("d3", "status", "sensor.cactus", "unknown", { friendly_name: "Cactus", temperature_status: null });
+  add("d3", "temperature", "sensor.cactus_t", "unavailable", { unit_of_measurement: "°C" });
+
+  const hass = {
+    states, entities, language: lang, locale: { language: lang },
+    areas: { living: { area_id: "living", name: "Living room" }, kitchen: { area_id: "kitchen", name: "Kitchen" } },
+    devices: { d1: { id: "d1", name: "Monstera", name_by_user: null, area_id: "living" }, d2: { id: "d2", name: "Basil", name_by_user: null, area_id: "kitchen" },
+      d3: { id: "d3", name: "Cactus", name_by_user: null, area_id: "living" } },
+    formatEntityState: (s) => ["unknown","unavailable"].includes(s.state) ? s.state :
+      `${Number(s.state).toLocaleString(lang)} ${s.attributes.unit_of_measurement ?? ""}`.trim(),
+  };
+  const areaDevice = [{ type: "area" }, { type: "device" }];
+  for (const [device, compact, layout, name] of [["d1", false, undefined, areaDevice], ["d2", false], ["d3", false], ["d1", true], ["d2", true],
+      ["d1", false, "simple", areaDevice], ["d2", false, "simple", areaDevice], ["d3", false, "simple"]]) {
+    const card = document.createElement("pflanzenmonitor-plus-card");
+    card.setConfig({ type: "custom:pflanzenmonitor-plus-card", device, compact, ...(layout ? { layout } : {}), ...(name ? { name } : {}) });
+    card.hass = hass;
+    document.body.append(card);
+  }
+  window.hass = hass;
+  // Section strategy demo: render what generate() returns (heading/markdown stubbed)
+  const Strategy = customElements.get("ll-strategy-section-pflanzenmonitor-plus");
+  const strategyConfig = { type: "custom:pflanzenmonitor-plus", compact: !params.has("full"), area: params.get("area") || undefined,
+    ...(params.has("simple") ? { layout: "simple" } : {}),
+    ...(params.has("areaname") ? { name: [{ type: "area" }, { type: "device" }] } : {}) };
+  const section = await Strategy.generate(strategyConfig, hass);
+  window.section = section;
+  const sec = document.createElement("div");
+  sec.style.cssText = "grid-column:1/-1;display:grid;grid-template-columns:repeat(12,1fr);gap:8px;border:1px dashed #999;padding:8px;border-radius:12px";
+  for (const c of section.cards) {
+    let el;
+    if (c.type === "heading") { el = document.createElement("h2"); el.textContent = c.heading; el.style.margin = "4px"; }
+    else if (c.type === "markdown") { el = document.createElement("p"); el.textContent = c.content; }
+    else { el = document.createElement("pflanzenmonitor-plus-card"); el.setConfig(c); el.hass = hass; }
+    el.style.gridColumn = `span ${c.grid_options?.columns ?? el.getGridOptions?.().columns ?? 12}`;
+    sec.append(el);
+  }
+  document.body.prepend(sec);
+  const stub = customElements.get("pflanzenmonitor-plus-card").getStubConfig(hass);
+  console.log("stub", JSON.stringify(stub));
+</script>
+</body>
+</html>
